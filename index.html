@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#22362A">
+  <title>Велобайк — веломастерская: настройка, мойка, доставка</title>
+  <meta name="description" content="Веломастерская «Велобайк»: настройка велосипеда 1 200 ₽, мойка 600 ₽, доставка 400 ₽. Отметьте услуги — сумма посчитается сразу.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ==========================================================================
+     ШАПКА: логотип, якорные ссылки, единственный переход к расчёту.
+     Название мастерской меняется здесь и в подвале (2 места).
+     ========================================================================== -->
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="logo" href="#top" aria-label="Велобайк — в начало страницы">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span class="logo-text">Велобайк</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Разделы страницы">
+      <a href="#services">Услуги</a>
+      <a href="#workshop">Мастерская</a>
+      <a href="#works">Работы</a>
+      <a href="#calc">Расчёт</a>
+    </nav>
+
+    <a class="btn btn-primary btn-sm" href="#calc" data-scroll-to-calc>Рассчитать стоимость</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ========================================================================
+       ГЕРОЙ: тёмная колонка с заголовком и одна кнопка + крупное фото справа.
+       Фото bike-hero.jpg задаёт ощущение живой мастерской.
+       ======================================================================== -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Веломастерская · весенний сезон</p>
+      <h1>Велосипед снова едет как новый</h1>
+      <p class="hero-lead">
+        Настроим передачи и тормоза, отмоем после зимы, привезём велосипед
+        в мастерскую и обратно. Выберите услуги — сумма посчитается сразу.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#calc" data-scroll-to-calc>Рассчитать стоимость</a>
+        <span class="hero-note">Заявка — имя и один контакт</span>
+      </div>
+
+      <!-- Короткая выжимка цен: снимает главный вопрос до скролла -->
+      <ul class="hero-prices">
+        <li><span>Настройка</span><b>1 200 ₽</b></li>
+        <li><span>Мойка</span><b>600 ₽</b></li>
+        <li><span>Доставка</span><b>400 ₽</b></li>
+      </ul>
+    </div>
+
+    <div class="hero-media">
+      <img src="photos/bike-hero.jpg" alt="Велосипедист с велосипедом у входа в веломастерскую" width="1440" height="960" fetchpriority="high">
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       УСЛУГИ: три карточки с фото, ценой и коротким пояснением.
+       Здесь только информация — выбор и сумма ниже, в блоке расчёта.
+       ======================================================================== -->
+  <section class="section services" id="services">
+    <div class="container">
+      <header class="section-head">
+        <p class="eyebrow">Услуги и цены</p>
+        <h2>Три вещи, которые нужны весной</h2>
+        <p class="section-lead">Можно взять одну услугу или все сразу — в расчёте цены складываются.</p>
+      </header>
+
+      <ul class="service-grid">
+        <li class="service-card">
+          <div class="service-media">
+            <img src="photos/bike-tune.jpg" alt="Механик регулирует задний переключатель велосипеда" width="1440" height="960" loading="lazy">
+          </div>
+          <div class="service-body">
+            <div class="service-top">
+              <h3>Настройка</h3>
+              <span class="price">1 200 ₽</span>
+            </div>
+            <p>Переключатели, тормоза и посадка — велосипед слушается с первого движения.</p>
+          </div>
+        </li>
+
+        <li class="service-card">
+          <div class="service-media">
+            <img src="photos/bike-wash.jpg" alt="Мойка колеса велосипеда водой из шланга" width="1440" height="960" loading="lazy">
+          </div>
+          <div class="service-body">
+            <div class="service-top">
+              <h3>Мойка</h3>
+              <span class="price">600 ₽</span>
+            </div>
+            <p>Рама, колёса и цепь — без разводов и следов зимней реагентной грязи.</p>
+          </div>
+        </li>
+
+        <li class="service-card">
+          <div class="service-media">
+            <img src="photos/bike-delivery.jpg" alt="Верстак с инструментами и рама велосипеда на стойке" width="1440" height="960" loading="lazy">
+          </div>
+          <div class="service-body">
+            <div class="service-top">
+              <h3>Доставка</h3>
+              <span class="price">400 ₽</span>
+            </div>
+            <p>Заберём велосипед и вернём после обслуживания — вам не нужно никуда ехать.</p>
+          </div>
+        </li>
+      </ul>
+
+      <p class="services-hint">
+        Все три услуги вместе — 2 200 ₽.
+        <a href="#calc" data-scroll-to-calc>Перейти к расчёту</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       МАСТЕРСКАЯ: фото рабочего пространства + 2 абзаца о подходе.
+       Адрес и часы не подтверждены — стоит честная пометка.
+       ======================================================================== -->
+  <section class="section workshop" id="workshop">
+    <div class="container workshop-inner">
+      <div class="workshop-media">
+        <img src="photos/bike-workshop.jpg" alt="Велосипед у открытой двери мастерской, внутри виден верстак" width="1440" height="960" loading="lazy">
+      </div>
+
+      <div class="workshop-copy">
+        <p class="eyebrow">Мастерская</p>
+        <h2>Велосипед обслуживают в цеху, а не на коленке</h2>
+        <p>
+          Работаем с городскими, гибридными и шоссейными велосипедами.
+          Сначала смотрим велосипед и говорим, что действительно нужно,
+          а что можно отложить до следующего сезона.
+        </p>
+        <p class="muted">
+          Адрес и часы работы уточняем — оставьте заявку, и мы подскажем,
+          как удобнее передать велосипед.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ПРИМЕРЫ РАБОТ: три кадра, показывают, что входит в обслуживание.
+       ======================================================================== -->
+  <section class="section works" id="works">
+    <div class="container">
+      <header class="section-head">
+        <p class="eyebrow">Примеры работ</p>
+        <h2>Что входит в обслуживание</h2>
+      </header>
+
+      <ul class="works-grid">
+        <li>
+          <figure>
+            <img src="photos/bike-tune.jpg" alt="Настройка заднего переключателя: руки механика и инструмент" width="1440" height="960" loading="lazy">
+            <figcaption>Настройка переключателей</figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure>
+            <img src="photos/bike-wash.jpg" alt="Мойка велосипеда: вода смывает грязь с колеса" width="1440" height="960" loading="lazy">
+            <figcaption>Мойка после зимы</figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure>
+            <img src="photos/bike-delivery.jpg" alt="Рабочее место: верстак, инструменты, рама на стойке" width="1440" height="960" loading="lazy">
+            <figcaption>Рабочее место в мастерской</figcaption>
+          </figure>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       РАСЧЁТ И ЗАЯВКА: выбор услуг, сумма, форма.
+       Слева — чекбоксы и итог, справа — карточка заявки.
+       Отправка пока локальная: данные остаются на странице.
+       ======================================================================== -->
+  <section class="section calc" id="calc">
+    <div class="container calc-inner">
+
+      <div class="calc-choice">
+        <p class="eyebrow">Расчёт</p>
+        <h2>Соберите обслуживание</h2>
+        <p class="section-lead">Отметьте нужное — итог пересчитается сразу.</p>
+
+        <fieldset class="service-options">
+          <legend class="visually-hidden">Выберите услуги</legend>
+
+          <label class="option">
+            <input class="option-input" type="checkbox" name="service" value="tune" data-price="1200" data-label="Настройка">
+            <span class="option-check" aria-hidden="true"></span>
+            <span class="option-name">Настройка<small>Переключатели, тормоза, посадка</small></span>
+            <span class="option-price">1 200 ₽</span>
+          </label>
+
+          <label class="option">
+            <input class="option-input" type="checkbox" name="service" value="wash" data-price="600" data-label="Мойка">
+            <span class="option-check" aria-hidden="true"></span>
+            <span class="option-name">Мойка<small>Рама, колёса, цепь</small></span>
+            <span class="option-price">600 ₽</span>
+          </label>
+
+          <label class="option">
+            <input class="option-input" type="checkbox" name="service" value="delivery" data-price="400" data-label="Доставка">
+            <span class="option-check" aria-hidden="true"></span>
+            <span class="option-name">Доставка<small>Заберём и вернём велосипед</small></span>
+            <span class="option-price">400 ₽</span>
+          </label>
+        </fieldset>
+
+        <p class="field-error" id="services-error" hidden></p>
+
+        <div class="total" aria-live="polite">
+          <span class="total-label">Итого</span>
+          <span class="total-value" data-sum>0 ₽</span>
+          <span class="total-hint" data-sum-hint>Выберите хотя бы одну услугу</span>
+        </div>
+      </div>
+
+      <div class="calc-form" id="booking">
+        <h3>Заявка</h3>
+        <p class="form-lead">Оставьте имя и один контакт — телефон или почту. Свяжемся и договоримся о времени.</p>
+
+        <form id="booking-form" novalidate>
+          <div class="field">
+            <label for="name">Имя</label>
+            <input id="name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" aria-describedby="name-error">
+            <p class="field-error" id="name-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="contact">Телефон или почта</label>
+            <input id="contact" name="contact" type="text" autocomplete="email" placeholder="+7 900 000-00-00 или name@mail.ru" aria-describedby="contact-hint contact-error">
+            <p class="field-hint" id="contact-hint">Достаточно одного способа связи.</p>
+            <p class="field-error" id="contact-error" hidden></p>
+          </div>
+
+          <!-- Согласие на обработку данных: без галочки заявка не уходит -->
+          <label class="consent">
+            <input class="consent-input" type="checkbox" id="consent" name="consent" aria-describedby="consent-error">
+            <span class="consent-box" aria-hidden="true"></span>
+            <span class="consent-text">
+              Согласен на обработку персональных данных: имя и контакт нужны только
+              чтобы ответить по заявке.
+            </span>
+          </label>
+          <p class="field-error" id="consent-error" hidden></p>
+
+          <!-- Ловушка для ботов: человек это поле не видит и не заполняет -->
+          <input class="botcheck" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Отправить заявку</button>
+          <p class="form-note" id="form-note">Заявка уйдёт на почту мастерской. Ответим на указанный телефон или адрес.</p>
+        </form>
+
+        <!-- Результат локальной проверки: состав заявки и итог -->
+        <div class="form-result" id="form-result" tabindex="-1" role="status" hidden></div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ==========================================================================
+     ПОДВАЛ: название, разделы, пометка про адрес, повтор перехода к расчёту.
+     ========================================================================== -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="logo-text">Велобайк</span>
+      <p>Веломастерская: настройка, мойка, доставка.</p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Разделы страницы">
+      <a href="#services">Услуги</a>
+      <a href="#workshop">Мастерская</a>
+      <a href="#works">Работы</a>
+      <a href="#calc">Расчёт</a>
+    </nav>
+
+    <div class="footer-meta">
+      <p>Адрес и часы работы уточняются.</p>
+      <a class="btn btn-ghost btn-sm" href="#calc" data-scroll-to-calc>Рассчитать стоимость</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ==========================================================================
+     ЛИПКАЯ ПАНЕЛЬ (только телефон): сумма и переход к форме.
+     Появляется после героя и скрывается, когда видна кнопка отправки.
+     ========================================================================== -->
+<div class="sticky-bar" id="sticky-bar" inert>
+  <div class="sticky-total">
+    <span>Итого</span>
+    <b data-sum>0 ₽</b>
+  </div>
+  <button class="btn btn-primary btn-sm" type="button" id="sticky-go">Оставить заявку</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
