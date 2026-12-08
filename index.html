@@ -232,18 +232,47 @@
 
       <div class="calc-form" id="booking">
         <h3>Заявка</h3>
-        <p class="form-lead">Оставьте имя и один контакт — телефон или почту. Свяжемся и договоримся о времени.</p>
+        <p class="form-lead">Опишите, что нужно, и оставьте один контакт. Заявка сохранится в базе мастерской, а мы свяжемся и договоримся о времени.</p>
 
         <form id="booking-form" novalidate>
+          <!-- Тема: одна короткая фраза, до 80 символов -->
+          <div class="field">
+            <label for="subject">Тема</label>
+            <input id="subject" name="subject" type="text" maxlength="80" autocomplete="off"
+                   placeholder="Например: настройка и мойка после зимы"
+                   aria-describedby="subject-hint subject-error">
+            <div class="field-meta">
+              <p class="field-hint" id="subject-hint">Одна короткая фраза.</p>
+              <p class="counter" data-counter-for="subject">0 / 80</p>
+            </div>
+            <p class="field-error" id="subject-error" hidden></p>
+          </div>
+
+          <!-- Текст заявки: до 2000 символов -->
+          <div class="field">
+            <label for="body">Текст заявки</label>
+            <textarea id="body" name="body" rows="4" maxlength="2000"
+                      placeholder="Какой велосипед, что беспокоит, когда удобно привезти"
+                      aria-describedby="body-hint body-error"></textarea>
+            <div class="field-meta">
+              <p class="field-hint" id="body-hint">Чем подробнее, тем точнее ответим.</p>
+              <p class="counter" data-counter-for="body">0 / 2000</p>
+            </div>
+            <p class="field-error" id="body-error" hidden></p>
+          </div>
+
           <div class="field">
             <label for="name">Имя</label>
-            <input id="name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" aria-describedby="name-error">
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="80"
+                   placeholder="Как к вам обращаться" aria-describedby="name-error">
             <p class="field-error" id="name-error" hidden></p>
           </div>
 
           <div class="field">
             <label for="contact">Телефон или почта</label>
-            <input id="contact" name="contact" type="text" autocomplete="email" placeholder="+7 900 000-00-00 или name@mail.ru" aria-describedby="contact-hint contact-error">
+            <input id="contact" name="contact" type="text" autocomplete="email"
+                   placeholder="+7 900 000-00-00 или name@mail.ru"
+                   aria-describedby="contact-hint contact-error">
             <p class="field-hint" id="contact-hint">Достаточно одного способа связи.</p>
             <p class="field-error" id="contact-error" hidden></p>
           </div>
@@ -259,14 +288,11 @@
           </label>
           <p class="field-error" id="consent-error" hidden></p>
 
-          <!-- Ловушка для ботов: человек это поле не видит и не заполняет -->
-          <input class="botcheck" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-
           <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Отправить заявку</button>
-          <p class="form-note" id="form-note">Заявка уйдёт на почту мастерской. Ответим на указанный телефон или адрес.</p>
+          <p class="form-note" id="form-note">Заявка сохраняется в базе мастерской. Ответим на указанный телефон или адрес.</p>
         </form>
 
-        <!-- Результат локальной проверки: состав заявки и итог -->
+        <!-- Результат отправки: номер заявки и состояние классификации -->
         <div class="form-result" id="form-result" tabindex="-1" role="status" hidden></div>
       </div>
 
@@ -290,6 +316,7 @@
       <a href="#workshop">Мастерская</a>
       <a href="#works">Работы</a>
       <a href="#calc">Расчёт</a>
+      <a href="/admin">Заявки</a>
     </nav>
 
     <div class="footer-meta">

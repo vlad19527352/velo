@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F2F2E9">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Заявки — Велобайк</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body class="admin-body">
+
+<!-- ==========================================================================
+     ШАПКА АДМИНКИ: название, счётчик лимита, выход.
+     ========================================================================== -->
+<header class="admin-header">
+  <div class="admin-header-inner">
+    <a class="logo" href="/" aria-label="Велобайк — на главную">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span class="logo-text">Велобайк</span>
+    </a>
+
+    <span class="admin-title">Заявки</span>
+
+    <div class="admin-tools">
+      <p class="admin-limit" id="limit-info" hidden></p>
+      <button class="btn btn-ghost btn-sm" type="button" id="logout-btn" hidden>Выйти</button>
+    </div>
+  </div>
+</header>
+
+<main class="admin-main">
+
+  <!-- ========================================================================
+       ВХОД: показывается, пока нет действующей сессии.
+       ======================================================================== -->
+  <section class="admin-login" id="login-panel" hidden>
+    <h1 class="admin-login-title">Вход в раздел заявок</h1>
+    <p class="admin-login-lead">Пароль задаётся в файле <code>.env</code>, переменная <code>ADMIN_PASSWORD</code>.</p>
+
+    <form id="login-form" class="admin-login-form" novalidate>
+      <div class="field">
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               placeholder="Пароль из .env" aria-describedby="login-error">
+        <p class="field-error" id="login-error" hidden></p>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit" id="login-btn">Войти</button>
+    </form>
+  </section>
+
+  <!-- ========================================================================
+       СПИСОК ЗАЯВОК: номер, дата, тема, текст, состояние.
+       ======================================================================== -->
+  <section class="admin-list" id="list-panel" hidden>
+    <div class="admin-list-head">
+      <h1 class="admin-list-title">Список заявок</h1>
+      <button class="btn btn-ghost btn-sm" type="button" id="refresh-btn">Обновить</button>
+    </div>
+
+    <p class="admin-empty" id="empty-note" hidden>Заявок пока нет. Отправьте первую с главной страницы.</p>
+
+    <ol class="request-list" id="request-list"></ol>
+  </section>
+
+  <!-- Сообщение о том, что раздел не настроен -->
+  <section class="admin-login" id="setup-panel" hidden>
+    <h1 class="admin-login-title">Раздел не настроен</h1>
+    <p class="admin-login-lead">
+      Задайте <code>ADMIN_PASSWORD</code> и <code>SESSION_SECRET</code> в файле <code>.env</code>
+      и перезапустите сервис.
+    </p>
+  </section>
+
+</main>
+
+<script src="/admin.js"></script>
+</body>
+</html>

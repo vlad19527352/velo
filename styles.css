@@ -63,6 +63,10 @@ body {
 
 img { display: block; max-width: 100%; height: auto; }
 
+/* Атрибут hidden должен побеждать любые display из авторских стилей:
+   иначе скрытые кнопки и панели остаются на экране */
+[hidden] { display: none !important; }
+
 h1, h2, h3 {
   margin: 0;
   font-family: var(--font-display);
@@ -633,7 +637,8 @@ section[id],
   font-weight: 600;
 }
 
-.field input {
+.field input,
+.field textarea {
   width: 100%;
   padding: 0.85rem 1rem;
   border: 1px solid var(--line-strong);
@@ -644,18 +649,48 @@ section[id],
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.field input::placeholder { color: #98A094; }
-
-.field input:focus {
-  outline: none;
-  border-color: var(--lime);
-  box-shadow: 0 0 0 3px rgba(204, 255, 0, 0.16);
+.field textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+  line-height: 1.5;
 }
 
-.field input[aria-invalid="true"] {
+.field input::placeholder,
+.field textarea::placeholder { color: #98A094; }
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(204, 255, 0, 0.35);
+}
+
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
   border-color: var(--danger);
   box-shadow: 0 0 0 3px rgba(228, 36, 92, 0.12);
 }
+
+/* Подсказка и счётчик символов в одну строку */
+.field-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.field-meta .field-hint { margin-top: 0; }
+
+.counter {
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  opacity: 0.75;
+}
+
+.counter.is-over { color: var(--danger); opacity: 1; }
 
 .field-hint {
   margin-top: 6px;
@@ -815,6 +850,46 @@ section[id],
   font-size: 0.8rem;
   color: var(--ink-soft);
 }
+
+/* Состояние классификации внутри панели результата */
+.result-status {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(12, 14, 11, 0.12);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.result-status.is-ok {
+  border-color: #C8E38F;
+  background: #F4FFD9;
+}
+
+.result-status.is-warn {
+  border-color: #F0C9A0;
+  background: #FFF6EC;
+}
+
+.result-status-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.92rem;
+}
+
+.result-status-label {
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.result-status-value {
+  font-weight: 700;
+}
+
+.result-status .result-note { margin-top: 6px; }
 
 /* Ошибка отправки: та же панель, но маджентонная рамка */
 .form-result.is-error {

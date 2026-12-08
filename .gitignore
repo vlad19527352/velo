@@ -10,3 +10,18 @@ desktop.ini
 # Временные файлы
 *.log
 *.tmp
+
+# Секреты: пароль админки и ключ модели
+.env
+
+# База заявок и служебные файлы SQLite
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

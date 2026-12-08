@@ -1,0 +1,250 @@
+/* ==========================================================================
+   «Велобайк» — стили раздела заявок.
+   Только то, чего нет на публичной странице: шапка админки, список,
+   карточка заявки. Палитра и базовые элементы берутся из styles.css.
+   ========================================================================== */
+
+.admin-body {
+  background: var(--paper);
+  min-height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   1. Шапка
+   -------------------------------------------------------------------------- */
+.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--coal);
+  color: var(--paper);
+}
+
+.admin-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 12px clamp(16px, 4vw, 32px);
+  min-height: 68px;
+}
+
+.admin-header .logo { text-decoration: none; color: var(--paper); }
+.admin-header .logo-text { color: var(--paper); }
+.admin-header .logo-mark { box-shadow: inset 0 0 0 3px var(--coal); }
+
+.admin-title {
+  padding-left: 18px;
+  border-left: 1px solid rgba(242, 242, 233, 0.25);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(242, 242, 233, 0.7);
+}
+
+.admin-tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.admin-limit {
+  font-size: 0.8rem;
+  color: rgba(242, 242, 233, 0.65);
+  white-space: nowrap;
+}
+
+.admin-header .btn-ghost {
+  border-color: rgba(242, 242, 233, 0.35);
+  color: var(--paper);
+}
+
+.admin-header .btn-ghost:hover { border-color: var(--paper); }
+
+/* --------------------------------------------------------------------------
+   2. Основная колонка
+   -------------------------------------------------------------------------- */
+.admin-main {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 56px) clamp(16px, 4vw, 32px) 80px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Вход
+   -------------------------------------------------------------------------- */
+.admin-login {
+  max-width: 420px;
+  margin: clamp(24px, 8vh, 80px) auto 0;
+  padding: clamp(22px, 4vw, 32px);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.admin-login-title {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+}
+
+.admin-login-lead {
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.admin-login-lead code {
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: rgba(12, 14, 11, 0.07);
+  font-size: 0.92em;
+}
+
+.admin-login-form .btn-block { margin-top: 18px; }
+
+/* --------------------------------------------------------------------------
+   4. Список заявок
+   -------------------------------------------------------------------------- */
+.admin-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.admin-list-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+}
+
+.admin-empty {
+  padding: 28px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Карточка заявки
+   -------------------------------------------------------------------------- */
+.request-card {
+  padding: 20px 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.request-card.is-review {
+  border-left: 4px solid var(--magenta);
+}
+
+.request-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+
+.request-number {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.request-date {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.request-badge {
+  margin-left: auto;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgba(12, 14, 11, 0.07);
+  color: var(--ink);
+}
+
+.request-badge.is-ok { background: var(--lime); color: var(--coal); }
+.request-badge.is-warn { background: #FFE7C7; color: #7A4210; }
+.request-badge.is-limit { background: #FFD9E1; color: #8C1030; }
+
+.request-subject {
+  margin-bottom: 6px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.request-body {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.request-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 12px;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.request-meta b { color: var(--ink); font-weight: 600; }
+
+.request-summary {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(12, 14, 11, 0.04);
+  font-size: 0.86rem;
+}
+
+.request-review-flag {
+  margin-top: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--magenta-dark);
+}
+
+.request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.request-actions .btn { padding: 0.55rem 0.95rem; font-size: 0.84rem; }
+
+.request-note {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .admin-title { display: none; }
+  .admin-limit { display: none; }
+  .request-badge { margin-left: 0; }
+  .request-card { padding: 16px; }
+}

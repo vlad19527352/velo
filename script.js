@@ -1,26 +1,17 @@
 /* ==========================================================================
    «Велобайк» — логика страницы.
-   Блоки: настройки → элементы → расчёт → проверка полей → ОТПРАВКА ЗАЯВКИ
-   (Web3Forms) → переходы к расчёту → липкая панель.
+   Блоки: элементы → расчёт суммы → проверка полей → ОТПРАВКА ЗАЯВКИ
+   → панель результата → якоря → липкая панель.
+   Заявка уходит на сервер, сервер сохраняет её в SQLite и классифицирует.
    ========================================================================== */
 (function () {
   'use strict';
 
-  /* ------------------------------------------------------------------------
-     1. НАСТРОЙКИ ОТПРАВКИ (Web3Forms).
-        Ключ привязан к ящику мастерской — vladimir19527352@gmail.com.
-        Меняем здесь: ключ, тему письма, подпись отправителя.
-     ------------------------------------------------------------------------ */
-  var WEB3FORMS = {
-    endpoint: 'https://api.web3forms.com/submit',
-    accessKey: 'b77bdfcf-5a04-4eef-a9f2-c6d66231a76b',
-    subject: 'Заявка на обслуживание велосипеда',
-    fromName: 'Велобайк',
-    ownerEmail: 'vladimir19527352@gmail.com'
-  };
+  var SUBJECT_LIMIT = 80;
+  var BODY_LIMIT = 2000;
 
   /* ------------------------------------------------------------------------
-     2. Элементы страницы.
+     1. Элементы страницы.
         Цены продублированы в data-price у чекбоксов — меняем там же.
      ------------------------------------------------------------------------ */
   var options = Array.prototype.slice.call(document.querySelectorAll('.option-input'));
@@ -29,22 +20,57 @@
   var servicesError = document.getElementById('services-error');
 
   var form = document.getElementById('booking-form');
-  var nameInput = document.getElementById('name');
-  var nameError = document.getElementById('name-error');
-  var contactInput = document.getElementById('contact');
-  var contactError = document.getElementById('contact-error');
+  var submitBtn = document.getElementById('submit-btn');
+
+  var fields = {
+    subject: {
+      input: document.getElementById('subject'),
+      error: document.getElementById('subject-error')
+    },
+    body: {
+      input: document.getElementById('body'),
+      error: document.getElementById('body-error')
+    },
+    name: {
+      input: document.getElementById('name'),
+      error: document.getElementById('name-error')
+    },
+    contact: {
+      input: document.getElementById('contact'),
+      error: document.getElementById('contact-error')
+    }
+  };
+
   var consentInput = document.getElementById('consent');
   var consentError = document.getElementById('consent-error');
-  var botcheck = form.querySelector('input[name="botcheck"]');
 
   var result = document.getElementById('form-result');
-  var submitBtn = document.getElementById('submit-btn');
 
   var stickyBar = document.getElementById('sticky-bar');
   var stickyGo = document.getElementById('sticky-go');
   var hero = document.querySelector('.hero');
 
   var rub = new Intl.NumberFormat('ru-RU');
+
+  /* ------------------------------------------------------------------------
+     2. Счётчики символов: человек видит, сколько осталось до предела
+     ------------------------------------------------------------------------ */
+  document.querySelectorAll('[data-counter-for]').forEach(function (counter) {
+    var target = document.getElementById(counter.dataset.counterFor);
+    if (!target) {
+      return;
+    }
+
+    var limit = Number(target.getAttribute('maxlength')) || 0;
+
+    function update() {
+      counter.textContent = target.value.length + ' / ' + limit;
+      counter.classList.toggle('is-over', limit > 0 && target.value.length > limit);
+    }
+
+    target.addEventListener('input', update);
+    update();
+  });
 
   /* ------------------------------------------------------------------------
      3. Расчёт суммы: отмечаем услуги → складываем → обновляем все места,
@@ -87,8 +113,8 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Проверка полей.
-        Контакт один: если есть «@» — проверяем почту, иначе телефон.
+     4. Проверка полей — та же логика, что на сервере.
+        Контакт один: если есть «@» — почта, иначе телефон.
      ------------------------------------------------------------------------ */
   function setError(node, input, message) {
     node.textContent = message;
@@ -106,9 +132,30 @@
     }
   }
 
+  function validateSubject(value) {
+    var subject = value.trim();
+    if (!subject) {
+      return { ok: false, message: 'Укажите тему заявки — одну короткую фразу.' };
+    }
+    if (subject.length > SUBJECT_LIMIT) {
+      return { ok: false, message: 'Тема не должна быть длиннее ' + SUBJECT_LIMIT + ' символов.' };
+    }
+    return { ok: true };
+  }
+
+  function validateBody(value) {
+    var body = value.trim();
+    if (!body) {
+      return { ok: false, message: 'Опишите, что нужно сделать.' };
+    }
+    if (body.length > BODY_LIMIT) {
+      return { ok: false, message: 'Текст не должен быть длиннее ' + BODY_LIMIT + ' символов.' };
+    }
+    return { ok: true };
+  }
+
   function validateName(value) {
     var name = value.trim();
-
     if (!name) {
       return { ok: false, message: 'Укажите имя — как к вам обращаться.' };
     }
@@ -155,53 +202,13 @@
       : { ok: false, message: 'Отметьте согласие на обработку данных — без него заявку отправить нельзя.' };
   }
 
-  /* ========================================================================
-     5. ОТПРАВКА ЗАЯВКИ — Web3Forms.
-     Отдельный блок: здесь только то, что касается отправки.
-     ─ Собираем письмо: услуги, итог, имя, контакт.
-     ─ Отправляем POST на api.web3forms.com с нашим access_key.
-     ─ Успех → панель «Заявка отправлена», поля очищаются.
-     ─ Ошибка → панель с просьбой повторить, введённое остаётся.
-     Чтобы сменить получателя, достаточно нового ключа в блоке 1.
-     ======================================================================== */
-
-  /* Письмо для владельца: всё, что он просил видеть сразу */
-  function buildPayload(list, name, contact) {
-    var sum = totalOf(list);
-    var serviceNames = list.map(function (item) { return item.label; });
-    var isEmail = contact.indexOf('@') !== -1;
-
-    var payload = {
-      access_key: WEB3FORMS.accessKey,
-      subject: WEB3FORMS.subject,
-      from_name: WEB3FORMS.fromName,
-      name: name,
-      contact: contact,
-      services: serviceNames.join(', '),
-      total: formatSum(sum),
-      message: [
-        'Услуги: ' + serviceNames.join(', '),
-        'Итого: ' + formatSum(sum),
-        'Имя: ' + name,
-        'Контакт: ' + contact
-      ].join('\n'),
-      consent: 'Да, согласие на обработку персональных данных получено'
-    };
-
-    /* Если контакт — почта, отвечать можно прямо из письма */
-    if (isEmail) {
-      payload.replyto = contact;
-    }
-
-    /* Скрытая ловушка: у человека она пустая, у бота — заполнена */
-    payload.botcheck = botcheck && botcheck.checked ? 'on' : '';
-
-    return payload;
-  }
-
-  /* Сам запрос. Возвращает промис с результатом Web3Forms */
-  function sendToWeb3Forms(payload) {
-    return fetch(WEB3FORMS.endpoint, {
+  /* ------------------------------------------------------------------------
+     5. ОТПРАВКА ЗАЯВКИ НА СЕРВЕР.
+     Сервер сам проверяет поля, пишет заявку в SQLite и запускает
+     классификацию. Здесь только запрос и показ ответа.
+     ------------------------------------------------------------------------ */
+  function sendRequest(payload) {
+    return fetch('/api/requests', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -209,53 +216,55 @@
       },
       body: JSON.stringify(payload)
     }).then(function (response) {
-      return response.json().then(function (data) {
-        if (!response.ok || !data.success) {
-          throw new Error((data && data.message) || 'Сервис отправки вернул ошибку');
-        }
-        return data;
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        return { status: response.status, data: data };
       });
     });
   }
 
-  /* Блокировка кнопки на время запроса — чтобы не отправить дважды */
   function setSending(state) {
     submitBtn.disabled = state;
     submitBtn.textContent = state ? 'Отправляем…' : 'Отправить заявку';
     form.setAttribute('aria-busy', state ? 'true' : 'false');
   }
 
-  /* ------------------------------------------------------------------------
-     6. Отправка формы: проверка → запрос → панель результата.
-        Первое неверное поле получает фокус.
-     ------------------------------------------------------------------------ */
   form.addEventListener('submit', function (event) {
     event.preventDefault();
 
     var list = selectedServices();
     var firstInvalid = null;
 
+    var checks = [
+      ['subject', validateSubject(fields.subject.input.value)],
+      ['body', validateBody(fields.body.input.value)],
+      ['name', validateName(fields.name.input.value)],
+      ['contact', validateContact(fields.contact.input.value)]
+    ];
+
+    checks.forEach(function (pair) {
+      var key = pair[0];
+      var check = pair[1];
+      var field = fields[key];
+
+      if (check.ok) {
+        clearError(field.error, field.input);
+      } else {
+        setError(field.error, field.input, check.message);
+        firstInvalid = firstInvalid || field.input;
+      }
+    });
+
     if (!list.length) {
       setError(servicesError, null, 'Выберите хотя бы одну услугу — без этого заявку не собрать.');
-      firstInvalid = options[0];
-    }
-
-    var nameCheck = validateName(nameInput.value);
-    if (!nameCheck.ok) {
-      setError(nameError, nameInput, nameCheck.message);
-      firstInvalid = firstInvalid || nameInput;
-    }
-
-    var contactCheck = validateContact(contactInput.value);
-    if (!contactCheck.ok) {
-      setError(contactError, contactInput, contactCheck.message);
-      firstInvalid = firstInvalid || contactInput;
+      firstInvalid = firstInvalid || options[0];
     }
 
     var consentCheck = validateConsent();
     if (!consentCheck.ok) {
       setError(consentError, consentInput, consentCheck.message);
       firstInvalid = firstInvalid || consentInput;
+    } else {
+      clearError(consentError, consentInput);
     }
 
     if (firstInvalid) {
@@ -265,49 +274,94 @@
       return;
     }
 
-    var name = nameInput.value.trim();
-    var contact = contactInput.value.trim();
+    var payload = {
+      subject: fields.subject.input.value.trim(),
+      body: fields.body.input.value.trim(),
+      name: fields.name.input.value.trim(),
+      contact: fields.contact.input.value.trim(),
+      consent: true,
+      services: list.map(function (item) { return item.label; }),
+      total: totalOf(list)
+    };
 
     setSending(true);
     hideResult();
 
-    sendToWeb3Forms(buildPayload(list, name, contact))
-      .then(function () {
-        showSent(list, name, contact);
-        clearForm();
+    sendRequest(payload)
+      .then(function (response) {
+        if (response.status === 201) {
+          showSaved(response.data);
+          clearForm();
+          return;
+        }
+
+        if (response.status === 422 && response.data.errors) {
+          showFieldErrors(response.data.errors);
+          return;
+        }
+
+        showFailure(
+          response.data.message
+            || 'Сервис не принял заявку. Проверьте поля и попробуйте ещё раз.'
+        );
       })
       .catch(function () {
-        showSendError();
+        showFailure(
+          'Не удалось связаться с сервисом. Похоже, сервер не запущен: '
+          + 'на опубликованной странице сохранение недоступно. '
+          + 'Введённые данные сохранены.'
+        );
       })
       .then(function () {
         setSending(false);
       });
   });
 
-  /* После успешной отправки: услуги остаются отмеченными (видно итог),
-     а имя, контакт и согласие очищаются — случайно не отправить повторно */
+  /* Ошибки с сервера раскладываются по тем же местам, что и локальные */
+  function showFieldErrors(errors) {
+    var firstInvalid = null;
+
+    Object.keys(errors).forEach(function (key) {
+      if (fields[key]) {
+        setError(fields[key].error, fields[key].input, errors[key]);
+        firstInvalid = firstInvalid || fields[key].input;
+      } else if (key === 'consent') {
+        setError(consentError, consentInput, errors[key]);
+        firstInvalid = firstInvalid || consentInput;
+      }
+    });
+
+    if (firstInvalid) {
+      firstInvalid.focus();
+      firstInvalid.scrollIntoView({ block: 'center' });
+    }
+  }
+
+  /* После сохранения: услуги остаются, текстовые поля очищаются */
   function clearForm() {
-    nameInput.value = '';
-    contactInput.value = '';
+    ['subject', 'body', 'name', 'contact'].forEach(function (key) {
+      fields[key].input.value = '';
+      clearError(fields[key].error, fields[key].input);
+    });
     consentInput.checked = false;
-    clearError(nameError, nameInput);
-    clearError(contactError, contactInput);
     clearError(consentError, consentInput);
+
+    document.querySelectorAll('[data-counter-for]').forEach(function (counter) {
+      var target = document.getElementById(counter.dataset.counterFor);
+      if (target) {
+        counter.textContent = '0 / ' + (Number(target.getAttribute('maxlength')) || 0);
+      }
+    });
   }
 
   /* Ошибки снимаются, как только человек начинает править поле */
-  nameInput.addEventListener('input', function () {
-    if (!nameError.hidden) {
-      clearError(nameError, nameInput);
-    }
-    hideResult();
-  });
-
-  contactInput.addEventListener('input', function () {
-    if (!contactError.hidden) {
-      clearError(contactError, contactInput);
-    }
-    hideResult();
+  Object.keys(fields).forEach(function (key) {
+    fields[key].input.addEventListener('input', function () {
+      if (!fields[key].error.hidden) {
+        clearError(fields[key].error, fields[key].input);
+      }
+      hideResult();
+    });
   });
 
   consentInput.addEventListener('change', function () {
@@ -318,65 +372,83 @@
   });
 
   /* ------------------------------------------------------------------------
-     7. Панель результата: подтверждение отправки или ошибка.
+     6. Панель результата: номер заявки, состав и состояние классификации.
         Значения собираются через textContent — без вставки HTML из полей.
      ------------------------------------------------------------------------ */
-  function showSent(list, name, contact) {
-    var sum = totalOf(list);
+  function showSaved(data) {
+    var request = data.request || {};
+    var classification = data.classification || {};
 
     result.className = 'form-result';
     result.innerHTML = '';
 
-    result.appendChild(textLine('p', 'result-title', 'Заявка отправлена'));
+    result.appendChild(textLine('p', 'result-title', 'Заявка №' + request.id + ' сохранена'));
 
-    var items = document.createElement('ul');
-    items.className = 'result-list';
-    list.forEach(function (item) {
-      var row = document.createElement('li');
-      row.appendChild(textLine('span', '', item.label));
-      row.appendChild(textLine('span', '', formatSum(item.price)));
-      items.appendChild(row);
-    });
-    result.appendChild(items);
-
-    var totalRow = document.createElement('p');
-    totalRow.className = 'result-total';
-    totalRow.appendChild(textLine('span', '', 'Итого'));
-    totalRow.appendChild(textLine('span', '', formatSum(sum)));
-    result.appendChild(totalRow);
-
-    var contactRow = document.createElement('p');
-    contactRow.className = 'result-contact';
-    contactRow.appendChild(document.createTextNode('Имя: ' + name));
-    contactRow.appendChild(document.createElement('br'));
-    contactRow.appendChild(document.createTextNode('Контакт: ' + contact));
-    result.appendChild(contactRow);
-
-    result.appendChild(textLine(
-      'p',
-      'result-note',
-      'Письмо ушло на ' + WEB3FORMS.ownerEmail + '. Свяжемся с вами и договоримся о времени.'
-    ));
-
-    result.hidden = false;
-    result.focus();
-  }
-
-  function showSendError() {
-    result.className = 'form-result is-error';
-    result.innerHTML = '';
-    result.appendChild(textLine('p', 'result-title', 'Не удалось отправить заявку'));
     result.appendChild(textLine(
       'p',
       'result-contact',
-      'Проверьте интернет-соединение и нажмите «Отправить заявку» ещё раз. '
-      + 'Введённые данные сохранены.'
+      'Тема: ' + (request.subject || '')
     ));
+
+    result.appendChild(classificationBlock(classification));
+
     result.hidden = false;
     result.focus();
   }
 
-  /* Короткий помощник: элемент с классом и текстом */
+  function classificationBlock(classification) {
+    var box = document.createElement('div');
+    box.className = 'result-status';
+
+    var status = classification.status;
+
+    if (status === 'classified') {
+      box.classList.add('is-ok');
+
+      var row = document.createElement('p');
+      row.className = 'result-status-line';
+      row.appendChild(textLine('span', 'result-status-label', 'Категория'));
+      row.appendChild(textLine('span', 'result-status-value', classification.category || ''));
+      box.appendChild(row);
+
+      if (classification.summary) {
+        box.appendChild(textLine('p', 'result-note', classification.summary));
+      }
+
+      if (classification.needs_review) {
+        box.appendChild(textLine('p', 'result-note', 'Нужна ручная проверка мастерской.'));
+      }
+
+      return box;
+    }
+
+    box.classList.add('is-warn');
+    box.appendChild(textLine(
+      'p',
+      'result-note',
+      classification.message || 'Заявка сохранена, классификация пока недоступна'
+    ));
+
+    if (typeof classification.attempts_left === 'number') {
+      box.appendChild(textLine(
+        'p',
+        'result-note',
+        'Попыток обращения к модели сегодня осталось: ' + classification.attempts_left
+      ));
+    }
+
+    return box;
+  }
+
+  function showFailure(message) {
+    result.className = 'form-result is-error';
+    result.innerHTML = '';
+    result.appendChild(textLine('p', 'result-title', 'Заявка не отправлена'));
+    result.appendChild(textLine('p', 'result-contact', message));
+    result.hidden = false;
+    result.focus();
+  }
+
   function textLine(tag, className, text) {
     var node = document.createElement(tag);
     if (className) {
@@ -395,7 +467,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. Переходы к расчёту: плавный скролл делает CSS,
+     7. Переходы к расчёту: плавный скролл делает CSS,
         после него ставим фокус на первый чекбокс.
      ------------------------------------------------------------------------ */
   document.querySelectorAll('[data-scroll-to-calc]').forEach(function (link) {
@@ -407,7 +479,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     9. Липкая панель на телефоне: показываем, когда герой пройден,
+     8. Липкая панель на телефоне: показываем, когда герой пройден,
         и скрываем, когда на экране настоящая кнопка отправки.
      ------------------------------------------------------------------------ */
   var submitVisible = false;
@@ -438,12 +510,12 @@
   stickyGo.addEventListener('click', function () {
     document.getElementById('booking').scrollIntoView();
     window.setTimeout(function () {
-      nameInput.focus({ preventScroll: true });
+      fields.subject.input.focus({ preventScroll: true });
     }, 450);
   });
 
   /* ------------------------------------------------------------------------
-     10. Стартовое состояние: ничего не выбрано, сумма 0 ₽.
+     9. Стартовое состояние: ничего не выбрано, сумма 0 ₽.
      ------------------------------------------------------------------------ */
   options.forEach(function (option) {
     option.addEventListener('change', recalc);
